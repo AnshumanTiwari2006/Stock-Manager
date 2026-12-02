@@ -1,0 +1,82 @@
+<%-- Page header + role-based sidebar + flash message. The including view must set: String pageTitle. --%><%
+    int _unread = user != null ? new com.stockman.dao.NotificationDAO().getUnreadCount(user.getId()) : 0;
+    int _cartN = 0;
+    Object _cartObj = session.getAttribute("cart");
+    if (_cartObj instanceof Map) for (Object _q : ((Map<?, ?>) _cartObj).values()) _cartN += (Integer) _q;
+    String _flashMsg = (String) session.getAttribute("flashMsg");
+    String _flashType = (String) session.getAttribute("flashType");
+    if (_flashMsg != null) { session.removeAttribute("flashMsg"); session.removeAttribute("flashType"); }
+%><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="<%= request.getContextPath() %>/">
+    <title><%= h(pageTitle) %> &mdash; StockManager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page-wrapper">
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon"><%= icon("box") %></div>
+        <div>
+            <div class="logo-text">Stock<span>Manager</span></div>
+            <div class="logo-sub"><%= h(Web.roleLabel(role)) %> portal</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+<% if ("client".equals(role)) { %>
+        <div class="sidebar-section-title">Shop</div>
+        <a href="catalog" class="nav-item <%= "catalog".equals(currentPage) ? "active" : "" %>"><%= icon("home") %> Browse store</a>
+        <a href="cart" class="nav-item <%= "cart".equals(currentPage) ? "active" : "" %>"><%= icon("cart") %> My cart <% if (_cartN > 0) { %><span class="nav-count soft"><%= _cartN %></span><% } %></a>
+        <a href="my-orders" class="nav-item <%= "my-orders".equals(currentPage) ? "active" : "" %>"><%= icon("bag") %> My orders</a>
+<% } else if ("seller".equals(role)) { %>
+        <div class="sidebar-section-title">Seller</div>
+        <a href="seller-dashboard" class="nav-item <%= "seller-dashboard".equals(currentPage) ? "active" : "" %>"><%= icon("grid") %> Dashboard</a>
+        <a href="seller-orders" class="nav-item <%= "seller-orders".equals(currentPage) ? "active" : "" %>"><%= icon("send") %> Orders to send</a>
+        <a href="products" class="nav-item <%= "products".equals(currentPage) ? "active" : "" %>"><%= icon("box") %> My inventory</a>
+        <a href="catalog" class="nav-item <%= "catalog".equals(currentPage) ? "active" : "" %>"><%= icon("home") %> View storefront</a>
+<% } else if ("delivery_partner".equals(role)) { %>
+        <div class="sidebar-section-title">Delivery</div>
+        <a href="delivery-dashboard" class="nav-item <%= "delivery-dashboard".equals(currentPage) ? "active" : "" %>"><%= icon("truck") %> My deliveries</a>
+<% } else if ("admin".equals(role)) { %>
+        <div class="sidebar-section-title">Admin</div>
+        <a href="admin" class="nav-item <%= "admin".equals(currentPage) ? "active" : "" %>"><%= icon("grid") %> Overview</a>
+        <a href="admin/orders" class="nav-item <%= "admin-orders".equals(currentPage) ? "active" : "" %>"><%= icon("file") %> All orders</a>
+        <a href="admin/dispatch" class="nav-item <%= "admin-dispatch".equals(currentPage) ? "active" : "" %>"><%= icon("truck") %> Dispatch</a>
+        <a href="admin/returns" class="nav-item <%= "admin-returns".equals(currentPage) ? "active" : "" %>"><%= icon("undo") %> Returns</a>
+        <div class="sidebar-section-title">Catalogue</div>
+        <a href="products" class="nav-item <%= "products".equals(currentPage) ? "active" : "" %>"><%= icon("box") %> All products</a>
+        <a href="admin/categories" class="nav-item <%= "admin-categories".equals(currentPage) ? "active" : "" %>"><%= icon("tag") %> Categories</a>
+        <a href="catalog" class="nav-item <%= "catalog".equals(currentPage) ? "active" : "" %>"><%= icon("home") %> Storefront</a>
+        <div class="sidebar-section-title">People &amp; insight</div>
+        <a href="admin/users" class="nav-item <%= "admin-users".equals(currentPage) ? "active" : "" %>"><%= icon("users") %> Users</a>
+        <a href="admin/reports" class="nav-item <%= "admin-reports".equals(currentPage) ? "active" : "" %>"><%= icon("chart") %> Reports</a>
+        <a href="admin/audit" class="nav-item <%= "admin-audit".equals(currentPage) ? "active" : "" %>"><%= icon("list") %> Audit log</a>
+<% } %>
+        <a href="journey" class="nav-item <%= "journey".equals(currentPage) ? "active" : "" %>"><%= icon("send") %> Live journey board</a>
+<% if ("admin".equals(role)) { %>
+        <a href="admin/simulator" class="nav-item <%= "admin-simulator".equals(currentPage) ? "active" : "" %>"><%= icon("chart") %> Simulator</a>
+<% } %>
+        <div class="sidebar-section-title">Account</div>
+        <a href="notifications" class="nav-item <%= "notifications".equals(currentPage) ? "active" : "" %>"><%= icon("bell") %> Notifications <% if (_unread > 0) { %><span class="nav-count"><%= _unread %></span><% } %></a>
+        <a href="profile" class="nav-item <%= "profile".equals(currentPage) ? "active" : "" %>"><%= icon("user") %> My profile</a>
+        <a href="logout" class="nav-item"><%= icon("logout") %> Sign out</a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="user-pill">
+            <div class="user-avatar"><%= user != null && !user.getUsername().isEmpty() ? h(user.getUsername().substring(0, 1).toUpperCase()) : "U" %></div>
+            <div class="user-info">
+                <div class="user-name"><%= h(nameOf(user)) %></div>
+                <div class="user-role"><%= h(Web.roleLabel(role)) %></div>
+            </div>
+            <a href="logout" class="logout-btn" title="Sign out"><%= icon("logout") %></a>
+        </div>
+    </div>
+</aside>
+<main class="main-content animate-in">
+<% if (_flashMsg != null) { %>
+    <div class="alert alert-<%= h(_flashType) %>"><%= h(_flashMsg) %></div>
+<% } %>

@@ -1,0 +1,57 @@
+### Build output (generated - never commit) ###
+target/
+build/
+out/
+dist/
+*.class
+*.war
+*.jar
+!lib/*.jar
+!StockManager_v5/lib/*.jar
+HELP.md
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### Local machine settings ###
+tomcat-path.txt
+.vscode/
+.idea/
+*.iws
+*.iml
+*.ipr
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated
+.springBeans
+.sts4-cache
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/.nb-gradle/
+
+### Local database & runtime data (recreated from schema.sql / seed.sql) ###
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.log
+logs/
+uploads/
+
+### Secrets ###
+.env
+.env.*
+db.properties.local
+
+### OS / editor junk ###
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.bak
+*.tmp
